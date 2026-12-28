@@ -1604,7 +1604,9 @@ let hoyK0=dstr(now());setInterval(()=>{const h=dstr(now());if(h!==hoyK0){hoyK0=h
 let notas=[],notaT=0,notaOk=false,abreN=false,nota=null,sucia=false,notaR=0,colaN=Promise.resolve();
 // lo rayado son tramos [desde, hasta) del texto, en orden y sin encimarse
 const sanoM=(m,n)=>{const o=[];for(const[a,b]of(Array.isArray(m)?m:[]).filter(p=>Array.isArray(p)&&Number.isInteger(p[0])&&Number.isInteger(p[1])).map(([a,b])=>[Math.max(0,a),Math.min(n,b)]).filter(([a,b])=>a<b).sort((x,y)=>x[0]-y[0]).slice(0,400)){const u=o[o.length-1];if(u&&a<=u[1])u[1]=Math.max(u[1],b);else o.push([a,b])}return o};
-const rayaM=(m,a,b,si,n)=>sanoM(si?[...m,[a,b]]:m.flatMap(([x,y])=>[[x,Math.min(y,a)],[Math.max(x,b),y]]),n);
+// un espacio solo se pinta entre dos palabras pintadas: se quitan los que quedan sueltos y se unen las palabras vecinas
+const juntaM=(m,v)=>{const o=[];for(let[a,b]of m||[]){while(a<b&&/\s/.test(v[a]))a++;while(b>a&&/\s/.test(v[b-1]))b--;if(a>=b)continue;const u=o[o.length-1];if(u&&/^[^\S\n]*$/.test(v.slice(u[1],a)))u[1]=b;else o.push([a,b])}return o};
+const rayaM=(m,a,b,si,n)=>juntaM(sanoM(si?[...m,[a,b]]:m.flatMap(([x,y])=>[[x,Math.min(y,a)],[Math.max(x,b),y]]),n),$('zx').value);
 function mueveM(m,v,w){let p=0,q=0;const n=Math.min(v.length,w.length);while(p<n&&v[p]===w[p])p++;while(q<n-p&&v[v.length-1-q]===w[w.length-1-q])q++;const e=v.length-q,d=w.length-v.length;return sanoM(m.map(([a,b])=>[a>=e?a+d:Math.min(a,p),b<=p?b:b>=e?b+d:p]),w.length)}
 let raya='',xAntes='';
 const sanoN=l=>(Array.isArray(l)?l:[]).filter(x=>x&&typeof x.i==='string'&&typeof x.x==='string').slice(0,300).map(x=>({i:x.i.slice(0,40),t:typeof x.t==='string'?x.t.slice(0,80):'',x:x.x.slice(0,60000),f:+x.f||0,...(x.g?{g:1}:{}),...(x.k?{k:1}:{}),...(x.e?{e:1}:{}),...(Number.isFinite(x.o)?{o:x.o}:{}),...(y=>y.length?{m:y}:{})(sanoM(x.m,x.x.length)),...(y=>y.length?{c:y}:{})(sanoM(x.c,x.x.length))}));
@@ -1652,7 +1654,7 @@ function abreNota(x){
   if(dic?.active())return toast('Espera un momento, sigo pasando tu voz a texto.');
   if(!notaOk)return toast('Espera un momento, aún está cargando.');
   if(!x&&notas.length>=300)return toast('Ya no caben más notas. Borra alguna que no uses.');
-  nota=x?{...x}:{i:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:'',x:'',f:0,...(tabN?{g:1}:{})};sucia=false;ponRaya('');vozN('');abreZo(false);pintaZ();{const y=actK();if(y)$('zk').textContent='Te la recuerdo: '+cuandoK(y)}$('zt').value=nota.t;$('zx').value=nota.x;$('zw').showModal();$('zw').scrollTop=0;verNota(!x);if(!x)$('zt').focus()}
+  nota=x?{...x}:{i:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:'',x:'',f:0,...(tabN?{g:1}:{})};for(const k of['m','c'])if(nota[k]?.length)nota[k]=juntaM(nota[k],nota.x);sucia=false;ponRaya('');vozN('');abreZo(false);pintaZ();{const y=actK();if(y)$('zk').textContent='Te la recuerdo: '+cuandoK(y)}$('zt').value=nota.t;$('zx').value=nota.x;$('zw').showModal();$('zw').scrollTop=0;verNota(!x);if(!x)$('zt').focus()}
 function guardaN(){
   clearTimeout(notaR);if(!sucia||!nota)return colaN;sucia=false;const n=nota;n.t=$('zt').value.replace(/\s+/g,' ').trim();n.x=$('zx').value;n.m=sanoM(n.m,n.x.length);n.c=sanoM(n.c,n.x.length);n.o??=n.f||Date.now();n.f=Date.now();
   return colaN=colaN.then(async()=>{const r=notas.filter(y=>y.i!==n.i),lleno=!!(n.t||n.x.trim()),k={...n},l=lleno?[k,...r]:r;notaT=Date.now();
