@@ -19,7 +19,7 @@ h1,h2,p{margin:0}h2{font-size:19px;font-weight:400;text-align:center;text-transf
 .page{max-width:1160px;margin:auto;padding:18px 16px 90px;display:grid;gap:22px 48px}
 @media(min-width:860px){.page{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"t m" "w g";padding-inline:32px}.top{grid-area:t}.mon{grid-area:m}.wh{grid-area:w}.go{grid-area:g}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head><body><script>try{if(+localStorage.getItem("habitos-noche"))document.documentElement.classList.add("noche")}catch{}</script><div class="page">
+html.esp,html.esp body{background:var(--fo,#050505)!important}html.esp body{visibility:hidden}</style></head><body><script>{const R=document.documentElement;R.classList.add("esp");setTimeout(()=>R.classList.remove("esp"),4000);try{if(+localStorage.getItem("habitos-noche"))R.classList.add("noche");const f=localStorage.getItem("habitos-fondo");if(f)R.style.setProperty("--fo",f)}catch{}}</script><div class="page">
 
 <style>
 h1{font:400 clamp(52px,9vw,82px)/1 "Bebas Neue",Impact,sans-serif;display:flex;align-items:center;gap:12px;justify-content:center}
@@ -422,7 +422,7 @@ try{estF=JSON.parse(localStorage.getItem('habitos-estilos-fuera'))||[]}catch{}
 function ponE(k,g=1){const e=ES.find(x=>x.k===k)||ES[0];estA=e.k;RC.toggle('noche',e.k!=='claro');RC.toggle('mil',e.k==='mil');RC.toggle('le',e.k!=='claro'&&e.k!=='noche');for(const s of document.querySelectorAll('.est'))s.media=s.dataset.e===e.k?'all':'not all';
 for(const f of e.f){const h='https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+'&display=swap';if(![...document.querySelectorAll('link')].some(l=>l.href===h)){const l=document.createElement('link');l.rel='stylesheet';l.href=h;document.head.append(l)}}
 // «only» pide al navegador que no cambie los colores con su propio modo oscuro
-{const R=document.documentElement;R.style.removeProperty('color-scheme');const c='only '+(/dark/.test(getComputedStyle(R).colorScheme)?'dark':'light');R.style.setProperty('color-scheme',c,'important');document.getElementById('cs').content=c}
+{const R=document.documentElement;R.style.removeProperty('color-scheme');const c='only '+(/dark/.test(getComputedStyle(R).colorScheme)?'dark':'light');R.style.setProperty('color-scheme',c,'important');document.getElementById('cs').content=c;try{localStorage.setItem('habitos-fondo',getComputedStyle(R).getPropertyValue('--bg').trim())}catch{}}
 $('no').setAttribute('aria-label','Elegir estilo: '+e.n);if(g)try{localStorage.setItem('habitos-estilo',e.k);localStorage.setItem('habitos-noche',{claro:0,mil:1}[e.k]??2)}catch{}}
 function pinE(){$('el').innerHTML=ES.filter(e=>!estF.includes(e.k)).map(e=>`<div class="eo"><button data-e="${e.k}" aria-pressed="${e.k===estA}"><img src="${MINI[e.k]}" alt="" loading="lazy"><b>${e.n}</b><small>${e.c}</small></button>${e.k==='claro'?'':`<button class="q" data-q="${e.k}" aria-label="Eliminar ${e.n}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>`}</div>`).join('');$('er').hidden=!estF.length;$('er').textContent='Traer de vuelta los eliminados ('+estF.length+')'}
 const guF=()=>{try{localStorage.setItem('habitos-estilos-fuera',JSON.stringify(estF))}catch{}pinE()};
@@ -432,7 +432,7 @@ let auto=true,manoD=0;try{auto=localStorage.getItem('habitos-auto')!=='0';manoD=
 function turno(){const n=hoyN(),t=TURNO.filter(k=>!estF.includes(k));if(!auto||manoD===n||!t.length)return;const k=t.length>1?t[n%2]:t[0];if(k!==estA)ponE(k)}
 const pinA=()=>{$('ea').setAttribute('aria-pressed',auto);$('ea').querySelector('small').textContent=auto?'Encendido: un día Camino azul, otro día Selva':'Apagado: se queda el que elijas'};
 const guA=()=>{try{localStorage.setItem('habitos-auto',auto?'1':'0');localStorage.setItem('habitos-auto-mano',manoD)}catch{}pinA()};
-{let k;try{k=localStorage.getItem('habitos-estilo')||['claro','mil','noche'][+localStorage.getItem('habitos-noche')]}catch{}ponE(k,0)}turno();pinA();
+{let k;try{k=localStorage.getItem('habitos-estilo')||['claro','mil','noche'][+localStorage.getItem('habitos-noche')]}catch{}ponE(k,0)}turno();pinA();RC.remove('esp');
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)turno()});
 $('ea').onclick=()=>{auto=!auto;manoD=0;guA();turno();pinE()};
 $('no').onclick=()=>{pinE();$('eq').showModal();$('eq').scrollTop=0};$('ex').onclick=()=>$('eq').close();$('er').onclick=()=>{estF=[];guF()};
